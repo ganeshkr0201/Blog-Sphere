@@ -1,0 +1,37 @@
+---
+# Role: nginx – install Nginx and configure the BlogSphere reverse proxy
+
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Deploy Nginx site config
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/blogsphere
+    mode: '0644'
+  notify: Reload Nginx
+
+- name: Enable BlogSphere site
+  file:
+    src: /etc/nginx/sites-available/blogsphere
+    dest: /etc/nginx/sites-enabled/blogsphere
+    state: link
+  notify: Reload Nginx
+
+- name: Remove default Nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Test Nginx configuration
+  command: nginx -t
+  changed_when: false
+
+- name: Ensure Nginx is running and enabled
+  systemd:
+    name: nginx
+    state: started
+    enabled: yes

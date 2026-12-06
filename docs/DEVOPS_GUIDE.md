@@ -86,15 +86,20 @@ Always run `terraform destroy` when the instance is not needed to avoid ongoing 
 ```
 infrastructure/ansible/
 ├── inventory/
-│   └── hosts.ini.example     → copy to hosts.ini and fill in IP
+│   ├── hosts.ini.example             → copy to hosts.ini and fill in EC2 IP
+│   └── group_vars/
+│       └── blogsphere.yml.example    → copy to blogsphere.yml (repo_url, secrets)
 ├── playbooks/
-│   ├── site.yml              Full setup (imports all playbooks)
-│   ├── install_dependencies.yml  Node.js, npm, Nginx, Git
-│   ├── configure_nginx.yml   Nginx-only update
-│   └── deploy_app.yml        Clone repo, build, start PM2, configure Nginx
-└── templates/
-    ├── nginx.conf.j2         Nginx site config template
-    └── backend.env.j2        .env file template
+│   ├── site.yml                      Full setup (applies all roles)
+│   ├── install_dependencies.yml      Roles: common, nodejs, nginx
+│   ├── configure_nginx.yml           Role: nginx (config update)
+│   ├── deploy_app.yml                Role: app (clone, build, PM2)
+│   └── roles/
+    ├── common/      base packages, apt maintenance, timezone
+    ├── nodejs/      Node.js 20 LTS (NodeSource) + PM2
+    ├── nginx/       Nginx install + reverse-proxy site config
+    └── app/         app deployment, .env templating, PM2
+        (roles live at playbooks/roles/; templates inside each role)
 ```
 
 ### Quick Start
@@ -103,7 +108,12 @@ infrastructure/ansible/
 # 1. Copy inventory and fill in EC2 public IP
 cp infrastructure/ansible/inventory/hosts.ini.example infrastructure/ansible/inventory/hosts.ini
 
-# 2. Test SSH connectivity
+# 2. Copy group vars and set your real repo URL + secrets
+cp infrastructure/ansible/inventory/group_vars/blogsphere.yml.example \
+   infrastructure/ansible/inventory/group_vars/blogsphere.yml
+#    then edit: repo_url, mongo_uri, jwt_secret
+
+# 3. Test SSH connectivity
 ansible -i infrastructure/ansible/inventory/hosts.ini blogsphere -m ping
 
 # 3. Run the full site playbook

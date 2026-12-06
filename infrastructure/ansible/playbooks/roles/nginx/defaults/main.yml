@@ -1,0 +1,4 @@
+---
+# Defaults for the nginx role
+app_dir: /opt/blogsphere
+backend_port: 5000

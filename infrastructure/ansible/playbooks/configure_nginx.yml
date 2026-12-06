@@ -1,54 +1,10 @@
 ---
-# Standalone playbook – run to update Nginx configuration only
-- name: Configure Nginx for BlogSphere
+# Standalone playbook – (re)apply the Nginx reverse-proxy configuration.
+# Run: ansible-playbook -i ../inventory/hosts.ini configure_nginx.yml
+- name: BlogSphere – Configure Nginx
   hosts: blogsphere
   become: true
   gather_facts: true
 
-  handlers:
-    - name: Reload Nginx
-      systemd:
-        name: nginx
-        state: reloaded
-
-    - name: Restart Nginx
-      systemd:
-        name: nginx
-        state: restarted
-
-  tasks:
-    - name: Install Nginx
-      apt:
-        name: nginx
-        state: present
-        update_cache: yes
-
-    - name: Deploy Nginx site config
-      template:
-        src: "{{ playbook_dir }}/../templates/nginx.conf.j2"
-        dest: /etc/nginx/sites-available/blogsphere
-        mode: '0644'
-      notify: Reload Nginx
-
-    - name: Enable site
-      file:
-        src: /etc/nginx/sites-available/blogsphere
-        dest: /etc/nginx/sites-enabled/blogsphere
-        state: link
-      notify: Reload Nginx
-
-    - name: Disable default site
-      file:
-        path: /etc/nginx/sites-enabled/default
-        state: absent
-      notify: Reload Nginx
-
-    - name: Test Nginx config
-      command: nginx -t
-      changed_when: false
-
-    - name: Ensure Nginx is running
-      systemd:
-        name: nginx
-        state: started
-        enabled: yes
+  roles:
+    - role: nginx

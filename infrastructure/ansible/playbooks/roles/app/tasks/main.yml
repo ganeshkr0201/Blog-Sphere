@@ -1,0 +1,79 @@
+---
+# Role: app – deploy the BlogSphere application and run it under PM2
+
+- name: Fail fast if repo_url is not configured
+  ansible.builtin.fail:
+    msg: >-
+      repo_url is not set. Copy infrastructure/ansible/inventory/group_vars/blogsphere.yml.example
+      to blogsphere.yml and set your real GitHub repository URL (and secrets) there.
+  when: repo_url is not defined or repo_url is search('YOUR_USERNAME|your-username')
+
+- name: Ensure application directory exists
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+
+- name: Clone or update application repository
+  become_user: "{{ app_user }}"
+  git:
+    repo: "{{ repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ repo_branch }}"
+    force: yes
+
+- name: Create backend .env file from template
+  template:
+    src: backend.env.j2
+    dest: "{{ app_dir }}/server/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0600'
+  notify: Restart PM2 app
+
+- name: Install backend dependencies
+  become_user: "{{ app_user }}"
+  community.general.npm:
+    path: "{{ app_dir }}/server"
+    state: present
+    production: yes
+
+- name: Install frontend dependencies
+  become_user: "{{ app_user }}"
+  community.general.npm:
+    path: "{{ app_dir }}/client"
+    state: present
+
+- name: Build React frontend
+  become_user: "{{ app_user }}"
+  command: npm run build
+  args:
+    chdir: "{{ app_dir }}/client"
+  environment:
+    NODE_ENV: production
+  register: frontend_build
+  changed_when: frontend_build.rc == 0
+
+- name: Set up PM2 startup script
+  command: pm2 startup systemd -u {{ app_user }} --hp /home/{{ app_user }}
+  register: pm2_startup
+  changed_when: pm2_startup.rc == 0
+
+- name: Start or restart backend with PM2
+  become_user: "{{ app_user }}"
+  shell: |
+    pm2 describe blogsphere-api > /dev/null 2>&1 \
+      && pm2 restart blogsphere-api \
+      || pm2 start {{ app_dir }}/server/server.js --name blogsphere-api --env {{ node_env }}
+  environment:
+    HOME: "/home/{{ app_user }}"
+    NODE_ENV: "{{ node_env }}"
+
+- name: Save PM2 process list
+  become_user: "{{ app_user }}"
+  command: pm2 save
+  environment:
+    HOME: "/home/{{ app_user }}"
+  changed_when: false

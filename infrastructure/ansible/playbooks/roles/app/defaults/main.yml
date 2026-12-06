@@ -1,0 +1,13 @@
+---
+# Defaults for the app role.
+# Override these in inventory/group_vars/blogsphere.yml (see the .example file).
+
+app_dir: /opt/blogsphere
+app_user: ubuntu
+node_env: production
+backend_port: 5000
+
+# REQUIRED – set this in group_vars, otherwise the playbook fails fast.
+# repo_url: https://github.com/your-username/blogsphere.git
+
+repo_branch: main

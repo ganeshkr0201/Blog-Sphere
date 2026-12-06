@@ -1,7 +1,17 @@
 ---
-# Main playbook – runs all installation and deployment steps
+# Main playbook – full server setup and deployment using roles.
+# Run: ansible-playbook -i ../inventory/hosts.ini site.yml
 - name: BlogSphere – Full Server Setup and Deployment
-  import_playbook: install_dependencies.yml
+  hosts: blogsphere
+  become: true
+  gather_facts: true
 
-- name: BlogSphere – Application Deployment
-  import_playbook: deploy_app.yml
+  roles:
+    - role: common
+      tags: [common, setup]
+    - role: nodejs
+      tags: [nodejs, setup]
+    - role: nginx
+      tags: [nginx]
+    - role: app
+      tags: [app, deploy]

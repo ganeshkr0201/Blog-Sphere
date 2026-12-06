@@ -1,0 +1,53 @@
+---
+# Role: nodejs – Node.js 20 LTS (NodeSource) and PM2
+
+- name: Ensure apt keyrings directory exists
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Add NodeSource GPG key
+  ansible.builtin.get_url:
+    url: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+    dest: /etc/apt/keyrings/nodesource.asc
+    mode: '0644'
+  register: nodesource_key
+
+- name: Add NodeSource repository for Node.js 20 LTS
+  apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_20.x nodistro main"
+    state: present
+    filename: nodesource
+  register: nodesource_repo
+
+- name: Update apt cache after repository change
+  apt:
+    update_cache: yes
+  when: nodesource_repo is changed
+
+- name: Install Node.js 20 LTS
+  apt:
+    name: nodejs
+    state: present
+
+- name: Install PM2 globally
+  community.general.npm:
+    name: pm2
+    global: yes
+    state: present
+
+- name: Show installed versions
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - node --version
+    - npm --version
+  register: versions
+  changed_when: false
+
+- name: Display versions
+  ansible.builtin.debug:
+    msg: "{{ item.stdout }}"
+  loop: "{{ versions.results }}"
+  loop_control:
+    label: "{{ item.cmd }}"

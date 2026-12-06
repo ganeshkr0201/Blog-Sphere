@@ -91,6 +91,15 @@ fi
 ########################################
 if [ -f "$INVENTORY" ]; then
   info "── Ansible ───────────────────────────────"
+
+  GVARS="$ANSIBLE_DIR/inventory/group_vars/blogsphere.yml"
+  if [ ! -f "$GVARS" ]; then
+    error "Group vars not found at $GVARS"
+    error "Create it with: cp $ANSIBLE_DIR/inventory/group_vars/blogsphere.yml.example $GVARS"
+    error "Set repo_url, mongo_uri, and jwt_secret in that file."
+    exit 1
+  fi
+
   info "Checking SSH connectivity..."
   ansible -i "$INVENTORY" blogsphere -m ping
 
@@ -100,6 +109,6 @@ if [ -f "$INVENTORY" ]; then
   info "✅ Deployment complete!"
 else
   warn "Ansible inventory not found at $INVENTORY"
-  warn "Create it from $ANSIBLE_DIR/inventory/hosts.ini.example, then run:"
-  warn "  ansible-playbook -i $INVENTORY $ANSIBLE_DIR/playbooks/site.yml"
+  warn "Create it from $ANSIBLE_DIR/inventory/hosts.ini.example, then re-run."
 fi
+

@@ -1,4 +1,11 @@
-# Replace PUBLIC_IP_FROM_TERRAFORM with the actual EC2 IP from `terraform output public_ip`
+# BlogSphere – Ansible inventory
+#
+# 1. Copy this file to hosts.ini:
+#      cp hosts.ini.example hosts.ini
+# 2. Replace PUBLIC_IP_FROM_TERRAFORM with the IP from `terraform output public_ip`
+#    and point ansible_ssh_private_key_file at your AWS key pair.
+# 3. Copy group_vars/blogsphere.yml.example to group_vars/blogsphere.yml
+#    and set your real repo_url, mongo_uri, and jwt_secret.
 
 [blogsphere]
 blogsphere_server ansible_host=PUBLIC_IP_FROM_TERRAFORM ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/your-key-pair.pem

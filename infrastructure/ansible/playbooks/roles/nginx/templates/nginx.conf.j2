@@ -18,7 +18,7 @@ server {
 
     # Backend API proxy
     location /api/ {
-        proxy_pass         http://127.0.0.1:5000;
+        proxy_pass         http://127.0.0.1:{{ backend_port | default(5000) }};
         proxy_http_version 1.1;
         proxy_set_header   Upgrade $http_upgrade;
         proxy_set_header   Connection 'upgrade';
@@ -31,7 +31,7 @@ server {
     }
 
     # Serve React SPA – fallback to index.html for client-side routing
-    root /opt/blogsphere/client/dist;
+    root {{ app_dir | default('/opt/blogsphere') }}/client/dist;
     index index.html;
 
     location / {

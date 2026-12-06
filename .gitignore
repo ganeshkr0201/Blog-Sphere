@@ -29,6 +29,8 @@ infrastructure/terraform/terraform.tfvars       # contains real values
 
 # ─── Ansible ─────────────────────────────────────────────────
 infrastructure/ansible/inventory/hosts.ini      # contains real IPs
+infrastructure/ansible/inventory/group_vars/*.yml   # contains repo URL + secrets
+!infrastructure/ansible/inventory/group_vars/*.example
 infrastructure/ansible/*.vault_pass
 *.vault_pass
 .ansible/

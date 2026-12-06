@@ -1,0 +1,9 @@
+---
+- name: Restart PM2 app
+  become_user: "{{ app_user | default('ubuntu') }}"
+  shell: |
+    pm2 describe blogsphere-api > /dev/null 2>&1 \
+      && pm2 restart blogsphere-api \
+      || pm2 start {{ app_dir | default('/opt/blogsphere') }}/server/server.js --name blogsphere-api
+  environment:
+    HOME: "/home/{{ app_user | default('ubuntu') }}"

@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────
+# BlogSphere – Ansible group variables
+#
+# Copy this file to blogsphere.yml (same directory) and fill in
+# your real values:
+#   cp group_vars/blogsphere.yml.example group_vars/blogsphere.yml
+#
+# blogsphere.yml contains secrets and is git-ignored.
+# For stronger security, store mongo_uri / jwt_secret in
+# Ansible Vault and reference them here with !vault tags.
+# ─────────────────────────────────────────────────────────────
+
+# REQUIRED: your real GitHub repository (the one you pushed the code to)
+repo_url: https://github.com/your-username/blogsphere.git
+repo_branch: main
+
+# Application layout
+app_dir: /opt/blogsphere
+app_user: ubuntu
+node_env: production
+backend_port: 5000
+
+# Secrets – replace with real values (or Ansible Vault references)
+mongo_uri: "mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/blogsphere?retryWrites=true&w=majority"
+jwt_secret: "CHANGE_ME_generate_a_long_random_string"
