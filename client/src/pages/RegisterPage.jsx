@@ -14,7 +14,6 @@ const RegisterPage = () => {
     register,
     handleSubmit,
     setError,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm();
 

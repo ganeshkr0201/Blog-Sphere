@@ -108,7 +108,7 @@ const LoginPage = () => {
         </div>
 
         <p className="text-center mt-6 text-sm text-slate-500 dark:text-slate-400">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link to="/register" className="font-semibold text-primary-600 dark:text-primary-400 hover:underline">
             Sign up for free
           </Link>

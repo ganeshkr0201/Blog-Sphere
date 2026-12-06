@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Save, Eye, EyeOff, FileText, Hash, Image, List, AlignLeft, Clock } from 'lucide-react';
+import { Save, Eye, EyeOff, FileText, Image, AlignLeft, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { blogsAPI } from '../../services/api';
 import { CATEGORIES } from '../../utils/categories';
@@ -23,7 +23,7 @@ const CreateBlogPage = ({ editMode = false }) => {
     reset,
     watch,
     setError,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = useForm({
     defaultValues: {
       title: '',

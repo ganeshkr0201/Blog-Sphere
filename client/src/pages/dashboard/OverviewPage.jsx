@@ -56,7 +56,7 @@ const OverviewPage = () => {
         <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
           Welcome back, {user?.name?.split(' ')[0]} 👋
         </h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">Here's an overview of your publishing activity.</p>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Here&apos;s an overview of your publishing activity.</p>
       </div>
 
       {/* Stats */}

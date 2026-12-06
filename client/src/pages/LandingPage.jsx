@@ -5,7 +5,6 @@ import BlogCard from '../components/blog/BlogCard';
 import { BlogCardSkeleton } from '../components/common/Skeleton';
 import { blogsAPI } from '../services/api';
 import { CATEGORIES, CATEGORY_ICONS } from '../utils/categories';
-import { Link as RouterLink } from 'react-router-dom';
 
 const STATS = [
   { label: 'Writers', value: '10K+', icon: Users },

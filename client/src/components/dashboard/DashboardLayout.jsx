@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Link, useNavigate, Outlet } from 'react-router-dom';
 import {
-  LayoutDashboard, FileText, PenSquare, User, Settings,
-  LogOut, Menu, X, PenLine
+  LayoutDashboard, FileText, PenSquare, User,
+  LogOut, Menu, PenLine
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';

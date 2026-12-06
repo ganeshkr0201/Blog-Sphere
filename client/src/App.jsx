@@ -26,16 +26,6 @@ const CreateBlogPage  = lazy(() => import('./pages/dashboard/CreateBlogPage'));
 const MyBlogsPage     = lazy(() => import('./pages/dashboard/MyBlogsPage'));
 const ProfilePage     = lazy(() => import('./pages/dashboard/ProfilePage'));
 
-// Edit page wraps CreateBlogPage with editMode=true
-const EditBlogPage = () => {
-  const C = lazy(() =>
-    import('./pages/dashboard/CreateBlogPage').then((m) => ({
-      default: (props) => <m.default {...props} editMode />,
-    }))
-  );
-  return <C editMode />;
-};
-
 const PageLayout = ({ children, noFooter = false }) => (
   <>
     <Navbar />

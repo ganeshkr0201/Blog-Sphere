@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import BlogCard from '../components/blog/BlogCard';
 import { BlogCardSkeleton } from '../components/common/Skeleton';
 import EmptyState from '../components/common/EmptyState';
@@ -138,7 +138,7 @@ const ExplorePage = () => {
                 )}
                 {searchParams.get('q') && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700">
-                    "{searchParams.get('q')}"
+                    &quot;{searchParams.get('q')}&quot;
                     <button onClick={() => { setSearchInput(''); updateParam('q', ''); }} className="ml-0.5 hover:text-slate-900" aria-label="Remove search filter">×</button>
                   </span>
                 )}
