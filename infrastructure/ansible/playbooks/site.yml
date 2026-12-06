@@ -1,0 +1,7 @@
+---
+# Main playbook – runs all installation and deployment steps
+- name: BlogSphere – Full Server Setup and Deployment
+  import_playbook: install_dependencies.yml
+
+- name: BlogSphere – Application Deployment
+  import_playbook: deploy_app.yml

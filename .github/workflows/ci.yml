@@ -1,0 +1,148 @@
+name: BlogSphere CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── Frontend Build ─────────────────────────────────────────────────────
+  frontend:
+    name: Frontend – Install & Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Build production bundle
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: client/dist
+          retention-days: 7
+
+  # ─── Backend Tests ───────────────────────────────────────────────────────
+  backend:
+    name: Backend – Install & Test
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test --if-present
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-test-jwt-secret-not-for-production
+
+  # ─── Terraform Validation ────────────────────────────────────────────────
+  terraform:
+    name: Terraform – Validate
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.6"
+
+      - name: Terraform init (no backend)
+        run: terraform init -backend=false
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform fmt check
+        run: terraform fmt -check -recursive
+        continue-on-error: true
+
+  # ─── Ansible Syntax Check ────────────────────────────────────────────────
+  ansible:
+    name: Ansible – Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: pip install ansible
+
+      - name: Check site.yml syntax
+        run: ansible-playbook --syntax-check -i infrastructure/ansible/inventory/hosts.ini.example infrastructure/ansible/playbooks/site.yml
+
+      - name: Check deploy_app.yml syntax
+        run: ansible-playbook --syntax-check -i infrastructure/ansible/inventory/hosts.ini.example infrastructure/ansible/playbooks/deploy_app.yml
+
+      - name: Check configure_nginx.yml syntax
+        run: ansible-playbook --syntax-check -i infrastructure/ansible/inventory/hosts.ini.example infrastructure/ansible/playbooks/configure_nginx.yml
+
+  # ─── Summary ─────────────────────────────────────────────────────────────
+  ci-complete:
+    name: CI – All Checks Passed
+    needs: [frontend, backend, terraform, ansible]
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Report status
+        run: |
+          if [[ "${{ needs.frontend.result }}" == "success" ]] && \
+             [[ "${{ needs.backend.result }}" == "success" || "${{ needs.backend.result }}" == "skipped" ]] && \
+             [[ "${{ needs.terraform.result }}" == "success" ]] && \
+             [[ "${{ needs.ansible.result }}" == "success" ]]; then
+            echo "✅ All CI checks passed!"
+          else
+            echo "❌ One or more CI checks failed:"
+            echo "  Frontend: ${{ needs.frontend.result }}"
+            echo "  Backend:  ${{ needs.backend.result }}"
+            echo "  Terraform: ${{ needs.terraform.result }}"
+            echo "  Ansible:  ${{ needs.ansible.result }}"
+            exit 1
+          fi
